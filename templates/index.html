@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1 class="page-title">Latest Recipes</h1>
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+            <div class="recipe-card">
+                <img src="{{ url_for('static', filename='uploads/' + recipe.image_filename) if recipe.image_filename else url_for('static', filename='uploads/default.png') }}" alt="{{ recipe.title }}">
+                <div class="recipe-card-content">
+                    <h2><a href="{{ url_for('recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></h2>
+                    <p>{{ recipe.description[:100] }}...</p>
+                    <small>By {{ recipe.author.username }} on {{ recipe.date_posted.strftime('%Y-%m-%d') }}</small>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock content %}

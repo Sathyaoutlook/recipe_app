@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1 class="page-title">Search Recipes</h1>
+    <div class="content-section">
+        <form method="POST" action="{{ url_for('search') }}" class="search-form">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.query.label(class="form-control-label") }}
+                {{ form.query(class="form-control form-control-lg") }}
+            </div>
+            <div class="form-group">
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+
+    <h2 class="page-subtitle">Results</h2>
+    <div class="recipe-grid">
+        {% for recipe in recipes %}
+            <div class="recipe-card">
+                <img src="{{ url_for('static', filename='uploads/' + recipe.image_filename) if recipe.image_filename else url_for('static', filename='uploads/default.png') }}" alt="{{ recipe.title }}">
+                <div class="recipe-card-content">
+                    <h2><a href="{{ url_for('recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></h2>
+                    <p>{{ recipe.description[:100] }}...</p>
+                    <small>By {{ recipe.author.username }} on {{ recipe.date_posted.strftime('%Y-%m-%d') }}</small>
+                </div>
+            </div>
+        {% else %}
+            <p>No recipes found matching your search criteria.</p>
+        {% endfor %}
+    </div>
+{% endblock content %}

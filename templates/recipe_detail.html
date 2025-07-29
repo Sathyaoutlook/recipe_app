@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="recipe-detail-container">
+        <article class="recipe-content">
+            <img class="recipe-image" src="{{ url_for('static', filename='uploads/' + recipe.image_filename) if recipe.image_filename else url_for('static', filename='uploads/default.png') }}" alt="{{ recipe.title }}">
+            <h1 class="recipe-title">{{ recipe.title }}</h1>
+            <p class="recipe-meta">By {{ recipe.author.username }} on {{ recipe.date_posted.strftime('%Y-%m-%d') }}</p>
+            <p class="recipe-description">{{ recipe.description }}</p>
+
+            <div class="section-heading">Ingredients:</div>
+            <ul class="recipe-list">
+                {% for ingredient in recipe.ingredients %}
+                    <li>{{ ingredient.name }}</li>
+                {% endfor %}
+            </ul>
+
+            <div class="section-heading">Steps:</div>
+            <ol class="recipe-list">
+                {% for step in recipe.steps %}
+                    <li>{{ step.description }}</li>
+                {% endfor %}
+            </ol>
+
+            <div class="section-heading">Average Rating: {{ avg_rating }} / 5</div>
+
+            {% if current_user.is_authenticated %}
+                <div class="section-heading">Rate this Recipe:</div>
+                <form method="POST" action="{{ url_for('rate_recipe', recipe_id=recipe.id) }}" class="rating-form">
+                    {{ rating_form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ rating_form.score.label(class="form-control-label") }}
+                        {{ rating_form.score(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+                        {{ rating_form.submit(class="btn btn-secondary") }}
+                    </div>
+                </form>
+            {% endif %}
+
+            <div class="section-heading">Comments:</div>
+            <div class="comments-section">
+                {% for comment in recipe.comments %}
+                    <div class="comment-card">
+                        <p class="comment-author">{{ comment.commenter.username }} on {{ comment.date_commented.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p class="comment-text">{{ comment.text }}</p>
+                    </div>
+                {% else %}
+                    <p>No comments yet. Be the first to comment!</p>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <div class="section-heading">Add a Comment:</div>
+                <form method="POST" action="{{ url_for('comment_recipe', recipe_id=recipe.id) }}" class="comment-form">
+                    {{ comment_form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ comment_form.text.label(class="form-control-label") }}
+                        {{ comment_form.text(class="form-control", rows=3) }}
+                    </div>
+                    <div class="form-group">
+                        {{ comment_form.submit(class="btn btn-secondary") }}
+                    </div>
+                </form>
+            {% endif %}
+        </article>
+    </div>
+{% endblock content %}
